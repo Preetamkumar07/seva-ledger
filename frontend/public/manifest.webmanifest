@@ -1,0 +1,9 @@
+{
+  "name": "SEVA-LEDGER",
+  "short_name": "SEVA-LEDGER",
+  "description": "Every Rupee Has a Purpose. Every Resource Creates an Impact.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#059669"
+}

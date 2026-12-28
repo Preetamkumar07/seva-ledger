@@ -1,0 +1,48 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: seva-ledger-db
+    environment:
+      POSTGRES_DB: seva_ledger
+      POSTGRES_USER: seva_user
+      POSTGRES_PASSWORD: seva_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - seva_pgdata:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U seva_user -d seva_ledger"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: seva-ledger-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://seva_user:seva_password@postgres:5432/seva_ledger
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-dev-docker-secret-key-change-me}
+      CORS_ORIGINS: http://localhost:5173,http://localhost:3000
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: seva-ledger-web
+    depends_on:
+      - backend
+    environment:
+      VITE_API_BASE_URL: http://localhost:8000/api/v1
+    ports:
+      - "5173:5173"
+
+volumes:
+  seva_pgdata:
